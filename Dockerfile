@@ -7,17 +7,17 @@ RUN npm ci
 COPY frontend/ .
 RUN npm run build
 
-# 3.14.10-slim-trixie: the first slim build whose Debian 13.7 layer has apt and
-# libapt-pkg7.0 3.0.4, which is what closes CVE-2026-109518.
-FROM python:3.14-slim@sha256:af8a5aa14780025dbfbcfbc81bd8a91ebd87711dd5b0f48ed71090949dd7cb1d AS backend
+# Python 3.14.10 on Debian 13.8, including the patched zlib package.
+FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS backend
 ARG BUILD_VERSION=dev
 ARG BUILD_SHA=unknown
 ARG BUILD_DATE=unknown
-# zlib1g 1.3.1-1+b1 carries CVE-2026-76844 and CVE-2026-85091, fixed in
-# 1:1.3.dfsg+really1.3.1-1+deb13u1, which the newest slim digest does not ship
-# yet. Drop this step once the base image does.
+# The base still carries OpenSSL and zstd versions with fixable HIGH CVEs.
+# Upgrade these together from Debian security until the pinned base includes
+# OpenSSL 3.5.10 and zstd 1.5.7+dfsg-1+deb13u1 or newer.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade zlib1g \
+    && apt-get install -y --no-install-recommends --only-upgrade \
+        libssl3t64 openssl openssl-provider-legacy libzstd1 \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=ghcr.io/astral-sh/uv:0.12.8 /uv /usr/local/bin/uv
 WORKDIR /app
