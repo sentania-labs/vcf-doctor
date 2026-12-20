@@ -7,8 +7,8 @@ RUN npm ci
 COPY frontend/ .
 RUN npm run build
 
-# Python 3.14.10 on Debian 13.8, including the patched zlib package.
-FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS backend
+# Python 3.14 on Debian 13.8 (libc6 2.41-12+deb13u6, passwd 1:4.17.5-0+deb13u1).
+FROM python:3.14-slim@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76 AS backend
 ARG BUILD_VERSION=dev
 ARG BUILD_SHA=unknown
 ARG BUILD_DATE=unknown
